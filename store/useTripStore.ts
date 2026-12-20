@@ -1,4 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 export interface TripItem {
   id: string;
@@ -13,8 +15,24 @@ interface TripState {
   removeSpot: (id: string) => void;
 }
 
-export const useTripStore = create<TripState>((set) => ({
-  savedSpots: [],
-  addSpot: (spot) => set((state) => ({ savedSpots: [...state.savedSpots, spot] })),
-  removeSpot: (id) => set((state) => ({ savedSpots: state.savedSpots.filter((s) => s.id !== id) })),
-}));
+export const useTripStore = create<TripState>()(
+  persist(
+    (set) => ({
+      savedSpots: [],
+      addSpot: (spot) =>
+        set((state) => ({
+          savedSpots: state.savedSpots.some((s) => s.id === spot.id)
+            ? state.savedSpots
+            : [...state.savedSpots, spot],
+        })),
+      removeSpot: (id) =>
+        set((state) => ({
+          savedSpots: state.savedSpots.filter((s) => s.id !== id),
+        })),
+    }),
+    {
+      name: 'libot-trip-storage',
+      storage: createJSONStorage(() => AsyncStorage),
+    }
+  )
+);
