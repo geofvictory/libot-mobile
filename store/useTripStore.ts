@@ -2,11 +2,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+export type SpotSource = 'map' | 'tiktok' | 'instagram';
+
 export interface TripItem {
   id: string;
   name: string;
   category: string;
   note: string;
+  // Optional social video fields (matches TikTok Display API fields)
+  source?: SpotSource;
+  embedUrl?: string;
+  thumbnailUrl?: string;
 }
 
 interface TripState {
